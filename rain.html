@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comparative Programming Language Research Report: Rain (ab0fd7c) vs. Zed</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-alt: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --accent: #1d4ed8;
+    --accent-soft: #eff6ff;
+    --accent-border: #bfdbfe;
+    --good-bg: #ecfdf5;
+    --good-fg: #065f46;
+    --good-border: #a7f3d0;
+    --warn-bg: #fffbeb;
+    --warn-fg: #92400e;
+    --warn-border: #fde68a;
+    --bad-bg: #fef2f2;
+    --bad-fg: #991b1b;
+    --bad-border: #fecaca;
+    --code-bg: #f1f5f9;
+    --code-fg: #0f172a;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 36px 24px 72px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 15.5px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    overflow: hidden;
+  }
+
+  header.hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #1d4ed8 100%);
+    color: #f8fafc;
+    padding: 40px 48px 34px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  header.hero .eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #93c5fd;
+    margin-bottom: 10px;
+  }
+
+  header.hero h1 {
+    margin: 0 0 16px;
+    font-size: 30px;
+    line-height: 1.22;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+  }
+
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px 24px;
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    font-size: 14px;
+    color: #e2e8f0;
+  }
+
+  .meta-grid strong { color: #ffffff; }
+  .meta-grid code {
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    border: none;
+  }
+
+  nav.toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 16px 48px;
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--border);
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  nav.toc a {
+    color: var(--accent);
+    text-decoration: none;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  nav.toc a:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+  }
+
+  main {
+    padding: 36px 48px 52px;
+  }
+
+  section {
+    margin-bottom: 44px;
+  }
+
+  section:last-child {
+    margin-bottom: 0;
+  }
+
+  h2 {
+    margin: 0 0 18px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+    font-size: 22px;
+    font-weight: 750;
+    letter-spacing: -0.015em;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  h2 .sec-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    height: 30px;
+    padding: 0 8px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--accent-border);
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  h3 {
+    margin: 24px 0 10px;
+    font-size: 17.5px;
+    font-weight: 700;
+    color: #1e293b;
+  }
+
+  p {
+    margin: 0 0 12px;
+  }
+
+  ul, ol {
+    margin: 8px 0 16px;
+    padding-left: 24px;
+  }
+
+  li {
+    margin-bottom: 8px;
+  }
+
+  li:last-child {
+    margin-bottom: 0;
+  }
+
+  code {
+    font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.88em;
+    background: var(--code-bg);
+    color: var(--code-fg);
+    padding: 1.5px 5.5px;
+    border-radius: 5px;
+    border: 1px solid #e2e8f0;
+    word-break: break-word;
+  }
+
+  a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 16px 0 22px;
+    font-size: 14.2px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  thead th {
+    background: #f1f5f9;
+    color: #0f172a;
+    text-align: left;
+    font-weight: 700;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border-strong);
+    vertical-align: bottom;
+  }
+
+  tbody td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.55;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody tr:nth-child(even) {
+    background: #fafcff;
+  }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .card {
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 18px 22px;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+  }
+
+  .card.reject {
+    border-left-color: #dc2626;
+    background: #fffafa;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin-bottom: 10px;
+  }
+
+  .card-header h3 {
+    margin: 0;
+    font-size: 17px;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .badge.adopt {
+    background: var(--good-bg);
+    color: var(--good-fg);
+    border: 1px solid var(--good-border);
+  }
+
+  .badge.watch {
+    background: var(--warn-bg);
+    color: var(--warn-fg);
+    border: 1px solid var(--warn-border);
+  }
+
+  .badge.reject {
+    background: var(--bad-bg);
+    color: var(--bad-fg);
+    border: 1px solid var(--bad-border);
+  }
+
+  .callout {
+    margin: 18px 0;
+    padding: 14px 18px;
+    border-radius: 10px;
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    color: var(--warn-fg);
+    font-size: 14.5px;
+  }
+
+  .watch-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(510px, 1fr));
+    gap: 14px;
+  }
+
+  .watch-list li {
+    margin: 0;
+    padding: 14px 18px;
+    border: 1px solid var(--border);
+    border-left: 4px solid #d97706;
+    border-radius: 9px;
+    background: #ffffff;
+  }
+
+  .reject-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .reject-list li {
+    margin: 0;
+    padding: 14px 18px;
+    border: 1px solid var(--bad-border);
+    border-left: 4px solid #dc2626;
+    border-radius: 9px;
+    background: #fffafa;
+  }
+
+  .math {
+    font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
+    font-style: italic;
+  }
+
+  footer {
+    padding: 20px 48px;
+    background: var(--surface-alt);
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  @media (max-width: 820px) {
+    header.hero, nav.toc, main, footer { padding-left: 20px; padding-right: 20px; }
+    .watch-list { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="hero">
+    <div class="eyebrow">Comparative Programming Language Research Report</div>
+    <h1>Rain (<code>ab0fd7c</code>, v0.7) vs. Zed</h1>
+    <div class="meta-grid">
+      <div><strong>Target:</strong> <code>https://github.com/robertguss/rain</code> (commit <code>ab0fd7c</code>, Rain v0.7) compared against Zed (<code>design/</code> and <code>crates/</code>).</div>
+      <div><strong>Method:</strong> Direct source, grammar, formal-proof, spike, runtime, and test-harness audit of Rain (<code>76,812</code> LOC across <code>206</code> files, including live native + 200-seed VOPR execution) cross-checked against Zed's normative specification (<code>design/</code>) and actual workspace crates (<code>crates/</code>, <code>verify/lean/ZedVerify.lean</code>). Strictly read-only against both repositories.</div>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <a href="#sec1">1. Executive Summary of Rain</a>
+    <a href="#sec2">2. Top 8 High-Value Adoptions</a>
+    <a href="#sec3">3. Ideas Worth Watching (9)</a>
+    <a href="#sec4">4. Where Zed Is Stronger</a>
+    <a href="#sec5">5. Features to Reject (9)</a>
+  </nav>
+
+  <main>
+    <!-- SECTION 1 -->
+    <section id="sec1">
+      <h2><span class="sec-num">1</span> Executive Summary of Rain</h2>
+
+      <h3>1.1 Core Philosophy &amp; Positioning</h3>
+      <p>Rain is an <strong>agent-first, imperative native systems programming language</strong> targeting "better Rust at a fraction of the complexity" (<code>rain/docs/CHARTER.md:9-15</code>, <code>rain/docs/decisions/000-mission-and-spike-plan.md:121-165</code>). Rain's defining engineering discipline is <strong>empirical spike-first validation</strong> (a 4-spike lab across 3 fixed workloads before writing Stage-0: <code>rain/spikes/README.md:1-38</code>) combined with <strong>full end-to-end runnable workloads + blind fresh-agent convergence trials on every release (<code>v0.1</code>&ndash;<code>v0.7</code>)</strong>.</p>
+
+      <h3>1.2 Type System, Memory, Effects &amp; Concurrency Architecture</h3>
+      <ul>
+        <li><strong>Three-tier ownership + second-class closures (<code>rain/docs/REFERENCE.md:22-32</code>):</strong>
+          <ul>
+            <li><code>Free</code> (copyable scalars, <code>Slice(r)</code>, <code>WireView(T, r)</code>, <code>Handle(T, r)</code>, <code>PoolHandle(T, r)</code>, <code>Cown(T)</code>, <code>wire(le/be) struct</code>, all-<code>Free</code> <code>value struct</code>/enums).</li>
+            <li><code>Owned</code> (move-only, compiler-emitted LIFO <code>rain_drop_&lt;T&gt;</code> auto-reclaimed: 32-byte SSO <code>Bytes</code> and plain structs/enums, <code>rain/src/emit_rt.c:1000-1145,2027-2030</code>).</li>
+            <li><code>Linear</code> (must-consume exact-once on every path including <code>try</code>, <code>if</code>/<code>else</code>, <code>match</code>, <code>break</code>/<code>continue</code>, <code>isolate</code>: <code>Arena(T)</code>, <code>FrozenArena(T)</code>, <code>Pool(T)</code>, <code>List(T)</code>, <code>Map(K, V)</code>, <code>Set(K)</code>, <code>ByteBuf</code>, <code>File</code>, <code>Dir</code>, <code>Tcp*</code>/<code>Udp*</code>/<code>Unix*</code>, <code>linear struct</code>).</li>
+            <li><code>Second-Class Fn</code>: stack-allocated non-escaping <code>{ fn_ptr, void *ctx }</code> closures (<code>R105</code>, <code>rain/src/closure.c:5-15</code>).</li>
+          </ul>
+        </li>
+        <li><strong>Memory &amp; views (<code>rain/docs/CHARTER.md:21-28</code>, <code>rain/docs/REFERENCE.md:33-40</code>):</strong> Mutable Value Semantics (MVS) with flat call-site modes (<code>read</code>, <code>inout</code>, <code>take</code>), local field-path disjointness (<code>R107</code>, <code>rain/src/check.c:1404-1424</code>), NLL last-use borrow release, and opt-in signature-only lexical regions <code>[r]</code> strictly separating <strong>Interior Pointer Views (<code>Slice(r)</code>)</strong> (freeze owner against both <code>inout</code> and <code>take</code>) from <strong>Monotonic Arena Handles (<code>Handle(T, r)</code>)</strong> (permit <code>inout</code> mutation and infallible <code>a[h]</code>, plus <span class="math">O</span>(1) <code>freeze(take a) -&gt; FrozenArena(T)</code> for lock-free parallel reads).</li>
+        <li><strong>Numerics, generics, traits &amp; wire layout (<code>rain/docs/REFERENCE.md:39-57</code>):</strong>
+          <ul>
+            <li>Signed 64-bit <code>Int</code> with forward 128-bit interval + PLDI 2025 <strong>Labeled Union-Find (<code>x = y + c</code>)</strong> bounds/overflow prover (<code>rain/src/interval.c:52-53,193-265</code>, <code>R503</code>/<code>R504</code>), explicit wrapping ops (<code>+%</code>, <code>-%</code>, <code>*%</code>), and Option 3 storage-only compact field widths (<code>u8..i64</code>, <code>f32</code>, <code>f64</code> strictly on struct fields with Wuffs write proofs <code>R505</code>).</li>
+            <li>Deterministic IEEE-754 <code>Float64</code> (<code>#pragma STDC FP_CONTRACT OFF</code>, <code>rain/src/emit_rt.c:1985</code>) with <strong>boundary-only NaN canonicalization</strong> (<code>rain/src/emit_rt.c:790-833</code>) and <code>totalOrder</code> <code>Eq</code>/<code>Hash</code>/<code>Ord</code>.</li>
+            <li>Monomorphized generics (<code>rain/src/mono.c</code>), zero-vtable static traits (<code>Eq</code>, <code>Hash</code>, <code>Ord</code> + user <code>trait</code>/<code>impl</code> + <code>derive(Eq, Hash, Ord)</code> with orphan/coherence checking <code>R315</code>, <code>rain/src/trait.c:285-380</code>), and alignment-1 explicit-endian <code>wire(le/be) struct</code> + zero-copy <code>WireView(T, r)</code>.</li>
+          </ul>
+        </li>
+        <li><strong>Concurrency, effects &amp; fault containment (<code>rain/docs/CHARTER.md:34-43</code>, <code>rain/docs/REFERENCE.md:58-62,118-155</code>):</strong>
+          <ul>
+            <li>Behaviour-Oriented Concurrency (BoC): stack-framed <code>with cown name = init { ... }</code>, canonical ascending-lock-order <code>when (read a, inout b) { ... } or when (...)</code>, Guard-Before-Mutate <code>retry</code> (<code>R607</code>), 64-bit monotonic <code>version</code> wait-tickets (<code>rain/src/emit_rt.c:1401-1430</code>), and static call-graph ABBA deadlock closure (<code>R606</code>, <code>rain/src/check.c:1712,2084,2912,3686</code>).</li>
+            <li>Structured fork-join <code>scope { spawn [reads, take linear, var w] { ... } }</code> backed by M:N stackful guarded fibers (<code>kqueue</code>/<code>epoll</code> + x86-64/ARM64 asm switches + ASan/TSan fiber hooks, <code>rain/src/emit_fiber.c</code>, <code>rain/src/emit_fiber_context.c</code>) under uncolored <code>handle Net with IoUring</code>.</li>
+            <li>Lexical effect rows (<code>with Net, Files, Clock, Env, Stdio, Alloc, Panic, Ffi, Entropy, Process, Signal</code>) + Effekt contextual capabilities for closures + lexical <code>handle</code> (<code>Os*</code>/<code>Mock*</code>), CWE-22-safe <code>Dir</code> (<code>openat</code> + <code>O_NOFOLLOW</code>, <code>rain/src/emit_v06.c:72-120</code>), refcounted self-pipe <code>Signal</code> (<code>rain/src/emit_signal.c</code>), and zero-GC <code>isolate { ... yield v } -&gt; Result(T, Int)</code> (<code>setjmp</code>/<code>longjmp</code> + LIFO cleanup stack, <code>rain/src/emit_rt.c:650-720</code>, <code>R608</code>).</li>
+          </ul>
+        </li>
+        <li><strong>Compilation, tooling &amp; simulation (<code>rain/src/</code>, <code>rain/tools/</code>):</strong> Zero-dependency C17 Stage-0 compiler (<code>28</code> files, <code>28.3K</code> LOC, TigerStyle <code>&lt;= 70</code> LOC/fn, <code>&lt;= 100</code> cols, upfront <code>RainArena</code> bump allocator) emitting C17 + <code>#line</code> DWARF mapping compiled via <code>clang -O0 -g</code> / <code>-O3 -flto=thin</code> inside a single global content-addressed LRU cache (<code>~/.cache/rain</code>, 0 bytes in repo) with <code>.raini</code> interface-hash cutoff. Ships Bison IELR(1) grammar (<code>%expect 0</code>, <code>rain/grammar/rain.y:10-11</code>), parallel <strong>VOPR</strong> deterministic simulator (<code>rain sim --jobs N --shrink</code>), SHA-256 + binary-audited FFI (<code>rain.ffi.json</code> + <code>nm</code>/<code>objdump</code>/<code>otool</code> + <code>-MMD</code>), <code>rain inspect</code>, <code>rain lsp</code>, <code>rain lock</code>, <code>rain format</code>, <code>rain diff</code>, and <code>rain mcp</code>.</li>
+      </ul>
+
+      <h3>1.3 Honest Audit: What Is Genuinely Implemented vs. Narrow-Scope / Aspirational</h3>
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 19%">Area</th>
+            <th style="width: 41%">Genuinely Implemented &amp; Verified End-to-End</th>
+            <th style="width: 40%">Narrow-Scope / Subset / Deferred Caveats</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Stage-0 Compiler &amp; Workloads</strong></td>
+            <td>Compiles and natively executes 35+ <code>.rain</code> programs + 12 pure-Rain <code>std/</code> modules + 5 large capstones (<code>raft_lite</code> 1,066 LOC, <code>edge_proxy</code> 893 LOC, <code>resp_db</code> 799 LOC, <code>http_gateway</code> 714 LOC, <code>telemetry_node</code> 591 LOC) in <code>dev+sanitize</code> &amp; <code>--release</code> (<code>rain/tests/run_all.py:169-222</code>). Live-verified <code>fibonacci.rain</code> and <code>resp_db.rain</code> (200/200 VOPR seeds, 774 injected faults).</td>
+            <td>Hard compile-time caps in <code>rain/src/rainc.h:10-35</code> (<code>RAIN_ENV_COUNT_MAX=128</code>, <code>RAIN_CLOSURE_CAP_MAX=16</code>, <code>RAIN_MATCH_ARM_MAX=64</code>, <code>RAIN_MONO_COUNT_MAX=256</code>). External <code>clang</code> is sole backend; in-process TPDE/Cranelift JIT deferred (<code>rain/docs/ROADMAP.md:60</code>, <code>14-v07-architecture-plan.md:6</code>). No Windows support.</td>
+          </tr>
+          <tr>
+            <td><strong>VOPR Simulation (<code>rain sim</code>)</strong></td>
+            <td>Fully wired into C runtime (<code>-DRAIN_SIM_MODE</code>, <code>rain/src/emit_sim.c</code>) and Python parallel driver (<code>rain/tools/rain_sim.py</code>): single-token cooperative scheduler, 4,096-event fault bitmask replay, durable-vs-pending torn-write WAL VFS, TCP/UDP partitions/drops/timeouts, OOM, and 1-minimal delta-debugging shrinker.</td>
+            <td>Fixed simulation capacities (<code>32</code> open simulated files, <code>RAIN_SIM_EV_MAX</code> 4,096 events); bare string literals <code>&gt; 23B</code> and infallible clones do not trigger simulated OOM (<code>rain/docs/REFERENCE.md:176</code>).</td>
+          </tr>
+          <tr>
+            <td><strong>M:N Fibers &amp; TLS Kit</strong></td>
+            <td>Real x86-64 guarded-stack fibers + <code>epoll</code>/<code>kqueue</code> reactor + ASan/TSan hooks verified on 1,050 live TLS 1.3 connections (<code>rain/docs/research/15-v07-pressure-test.md:7-10,55-60</code>).</td>
+            <td>AArch64 context switch assembled only, not executed on ARM host (<code>15-v07-pressure-test.md:8</code>). DNS <code>getaddrinfo</code> still blocks OS threads (<code>:9</code>). OpenSSL shim packs bytes into 7-byte <code>Int</code> chunks across C ABI (<code>rain/docs/REFERENCE.md:152</code>).</td>
+          </tr>
+          <tr>
+            <td><strong>Stage-1 Self-Hosting (<code>rain/stage1/rainc1.rain</code>)</strong></td>
+            <td>Genuine 2,880-LOC pure-Rain compiler achieving bit-for-bit <strong>Stage-2 == Stage-3</strong> SHA-256 fixed point under ASan/UBSan (<code>rain/tests/run_all.py:2484-2567</code>).</td>
+            <td><strong>Sequential v0.2 core subset ONLY</strong> (explicitly admitted in <code>rain/docs/research/05-v02-architecture-review.md:41</code> &amp; <code>14-v07-architecture-plan.md:6</code>). Implements <strong>0</strong> generics, traits, <code>derive</code>, <code>wire</code>, <code>Map</code>/<code>Set</code>, <code>Float64</code>, <code>for</code>, <code>isolate</code>, closures, <code>Cown</code>/<code>when</code>, <code>scope</code>/<code>spawn</code>, or <code>std/</code> imports; only compiles itself plus 3 small examples.</td>
+          </tr>
+          <tr>
+            <td><strong>Formal Proofs (<code>rain/formal/</code>)</strong></td>
+            <td><code>34/34</code> zero-<code>sorry</code> Lean 4 theorems + <code>161</code> SHA-256 definition locks + <code>14</code> tamper self-tests (<code>rain/formal/kernel_check.py:14-437</code>) + 2 TLA+ TLC models (<code>247</code> and <code>13,899</code> states) with negative ablation (<code>rain/formal/tla/check_tla.py:66-80</code>).</td>
+            <td>Lean theorems prove <strong>small standalone abstract models, NOT <code>rainc</code> C code or native IEEE/libm</strong> (explicitly caveated in <code>rain/docs/research/12-v06-architecture-plan.md:34,51</code>). Only a 9-constructor toy <code>Expr</code> is differentially checked against <code>rainc</code> (<code>rain/tests/run_all.py:2292-2480</code>). <code>rain_diff.py</code> is token/syntax-level, not type-checked IR (<code>rain/tools/rain_diff.py:6</code>).</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SECTION 2 -->
+    <section id="sec2">
+      <h2><span class="sec-num">2</span> High-Value Features &amp; Principles That Would Significantly Strengthen Zed</h2>
+      <p>Ranked highest impact first. Every item is checked against both <code>design/</code> and <code>crates/</code> to ensure it fills a genuine gap or delivers a major concrete upgrade over Zed's current implementation.</p>
+
+      <div class="card-grid">
+        <article class="card">
+          <div class="card-header">
+            <h3>1. Built-In Parallel Deterministic Fault-Injection Simulator (<code>zedc sim</code> / VOPR) with Bitmask Replay &amp; 1-Minimal Trace Shrinking</h3>
+            <span class="badge adopt">High Impact &middot; Medium Cost</span>
+          </div>
+          <ul>
+            <li><strong>Exact mechanism in Rain:</strong> <code>rain/src/emit_sim.c:40-145,455-560</code> (<code>-DRAIN_SIM_MODE</code>) + <code>rain/tools/rain_sim.py:72-145,270-385</code>. Compiles any program against an in-process single-token deterministic runtime using SplitMix64 RNG streams seeded by <code>RAIN_SIM_SEED</code>:
+              <ul>
+                <li><strong>Durable-vs-pending WAL VFS with torn writes (<code>emit_sim.c:455-556</code>):</strong> Every simulated file maintains separate <code>pending[]</code> and <code>durable[]</code> byte buffers. <code>file_sync</code>/<code>file_sync_fd</code> copies <code>pending -&gt; durable</code>. On <code>sim_crash_recover()</code> with <code>--faults crash</code>, dirty prefixes can either roll back to <code>durable</code> OR suffer a seeded <strong>torn write</strong> truncated mid-append (<code>emit_sim.c:542-553</code>).</li>
+                <li><strong>4,096-event fault bitmask &amp; 1-minimal delta debugging (<code>emit_sim.c:52-55,110-122</code>, <code>rain_sim.py:114-145</code>):</strong> Records fired event bits and prints <code>RAIN_SIM_TRACE:{events,faults,deadlock,mask,fired}</code> via <code>atexit</code>. When any seed among <code>--jobs N --seeds 5000</code> fails, <code>--shrink</code> clears set bits one by one until finding a <strong>1-minimal fault subset</strong> and prints an exact single-command reproducer.</li>
+              </ul>
+            </li>
+            <li><strong>What Zed currently has vs. lacks:</strong> Zed already has <code>MockPortHost</code>, manual FIFO <code>FaultScript</code> queues covering 17 <code>IoReason</code> variants (<code>crates/zed-rt/src/port_mock/fault.rs:1-70</code>), <code>ManualClock</code>, <code>MockFs</code>, and deterministic <code>ZEDRLOG3</code> recording/replay &mdash; <strong>but no multi-seed randomized chaos/fault-injection driver (<code>zedc sim</code>), no durable-vs-pending torn-write crash VFS double, no fault-bitmask delta-debugging shrinker, and no randomized wave/port/OOM interleaving fuzzer</strong>.</li>
+            <li><strong>Value-add for Zed:</strong> Directly tests zero resource/memory leaks across arbitrary failure-atom bubbles (<code>live_objects() == 0 &amp;&amp; open_resources() == 0</code>), <code>#transactional</code> vs. <code>#idempotent(key)</code> durability across torn-write crashes, <code>idempotentWrite</code> retry convergence, and determinism across simulated wave schedules &mdash; with <strong>zero surface-syntax changes</strong> (~1&ndash;2K LOC atop <code>RtPortHost</code> / <code>MockPortHost</code>).</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h3>2. Boundary-Only IEEE-754 NaN Canonicalization (Immediate Hot-Loop Speedup in <code>zed-codegen</code>)</h3>
+            <span class="badge adopt">High Impact &middot; Very Low Cost</span>
+          </div>
+          <ul>
+            <li><strong>Exact mechanism in Rain:</strong> <code>rain/src/emit_rt.c:790-833,1985</code> + <code>rain/formal/RainCore.lean:2071</code> (<code>float_boundary_canon_equiv</code>). Rain v0.5 emitted NaN canonicalization on every float op and suffered a <strong>1.70&times; hot-loop slowdown</strong> vs. <code>clang -O3</code>. Moving canonicalization strictly onto <strong>observation boundaries</strong> (<code>to_bits</code>/<code>from_bits</code>, <code>wire</code>, <code>Eq</code>/<code>Hash</code>/<code>Ord</code>, <code>min</code>/<code>max</code>, formatting) while letting <code>fadd</code>/<code>fsub</code>/<code>fmul</code>/<code>fdiv</code>/<code>sqrt</code>/<code>fma</code> run branch-free cut runtime to <strong><code>0.95&times;</code> C17 <code>-O3</code> and <code>0.78&times;</code> Rust <code>-O</code></strong> with bit-identical IEEE-754 output.</li>
+            <li><strong>Exact gap in Zed right now:</strong> <code>crates/zed-codegen/src/ssa_prim.rs:427-465</code> literally emits <code>canonicalize_f64_ssa</code> / <code>canonicalize_f32_ssa</code> (<code>fcmp(Unordered) + f64const + select</code>) on <strong>EVERY</strong> unboxed <code>fadd</code>, <code>fsub</code>, <code>fmul</code>, and <code>fdiv</code> instruction!</li>
+            <li><strong>Value-add for Zed:</strong> Inside unboxed <code>ValRepr::UnboxedF64</code>/<code>UnboxedF32</code> code, pure Zed cannot observe NaN payloads. Moving canonicalization strictly onto <strong>observation &amp; boxing boundaries</strong> (<code>box_to_word</code>, <code>toBits</code>/<code>fromBits</code>, <code>signbit</code>/<code>copySign</code>, <code>totalOrder</code>/hash, <code>min</code>/<code>max</code>, binary codecs, <code>@foreign</code>/<code>--c-library</code> export; keeping <code>--debug-nan-origin</code> separate) preserves 100% of Zed's bit-identical determinism while eliminating a <code>ucomisd + select</code> stall on every float arithmetic op in <code>nbody</code>, <code>spectral_norm</code>, linear algebra, and SIMD kernels (~100&ndash;200 LOC + 1 Lean theorem).</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h3>3. Anti-Cheating Formal Verification Baseline Gate (<code>KernelCheck</code> + Tamper Self-Tests) &amp; TLA+ Runtime Concurrency Models with Negative Ablation</h3>
+            <span class="badge adopt">High Soundness &middot; Low Cost</span>
+          </div>
+          <ul>
+            <li><strong>Exact mechanism in Rain:</strong> <code>rain/formal/kernel_check.py:14-437</code> + <code>baseline.json</code> locks exact <code>#check @&lt;thm&gt;</code> signatures + SHA-256 hashes of all definitions, scans for <strong>28 forbidden proof-bypass patterns</strong> (<code>sorry</code>, <code>admit</code>, <code>axiom</code>, <code>unsafe</code>, <code>#eval</code>, <code>run_cmd</code>, <code>@[implemented_by|csimp|extern|init]</code>, <code>import all</code>, <code>set_option</code>, <code>notation</code>/<code>macro</code>/<code>elab</code>, <code>partial</code>, <code>opaque</code>, shadowing), enforces strict <code>#print axioms</code>, and runs <strong>14 automated tamper self-tests (<code>--test-tamper</code>)</strong>. <code>rain/formal/tla/check_tla.py:42-92</code> checks <code>min_states</code> plus an automated negative ablation proving TLC catches dropped wakeups.</li>
+            <li><strong>What Zed currently has vs. lacks:</strong> Zed runs <code>lean --trust=0 -DwarningAsError=true</code> on <code>verify/lean/ZedVerify.lean</code> (<code>2,323</code> LOC, <code>70</code> theorems), <strong>but has ZERO automated theorem-signature lock, ZERO definition-drift SHA-256 lock, ZERO forbidden-bypass scanner, ZERO tamper negative controls, and ZERO TLA+ models covering <code>crates/zed-rt</code>'s <code>573</code> <code>unsafe</code> blocks and <code>51</code> atomic/mutex/condvar files (<code>heartbeat_pool.rs</code>, <code>cancel_group.rs</code>, <code>heap_atomic.rs</code>, <code>iter_drop.rs</code>)</strong>.</li>
+            <li><strong>Value-add for Zed:</strong> Pure <code>xtask</code> + <code>verify/</code> CI tooling (~300 LOC Rust in <code>xtask</code> + 2&ndash;3 compact TLA+ specs) preventing silent theorem weakening across multi-agent waves and formally checking <code>zed-rt</code>'s highest-risk concurrent runtime protocols.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h3>4. Binary-Level FFI Static Constructor Ban (<code>.init_array</code> / <code>__mod_init_func</code>) &amp; <code>-MMD</code> Transitive Header Pinning</h3>
+            <span class="badge adopt">Security Critical &middot; Very Low Cost</span>
+          </div>
+          <ul>
+            <li><strong>Exact mechanism in Rain:</strong> <code>rain/tools/rain.py:60,588-1051</code> inspects <code>.init_array</code>/<code>.ctors</code>/<code>.preinit_array</code>/<code>.fini_array</code>/<code>.dtors</code> (ELF) and <code>__mod_init_func</code>/<code>__mod_term_func</code> (Mach-O) and rejects any archive containing static load-time constructors/destructors, while compiling C shims with <code>-MMD -MF</code> to pin every transitive header.</li>
+            <li><strong>What Zed currently has vs. lacks:</strong> <code>crates/zed-codegen/src/ffi_call/seal.rs</code> checks <code>STB_LOCAL</code> and <code>DT_NEEDED</code>, <strong>but does NOT inspect <code>.init_array</code>/<code>.preinit_array</code>/<code>.ctors</code>/<code>.fini_array</code> (<code>__mod_init_func</code>)</strong>. A single <code>__attribute__((constructor))</code> in a linked foreign object executes arbitrary syscalls before <code>main(m)</code> even starts, bypassing Zed's capability graph!</li>
+            <li><strong>Value-add for Zed:</strong> Very low cost (~120&ndash;180 LOC using <code>zed-codegen</code>'s existing <code>object</code> crate) sealing a genuine capability-escape hole unless <code>isolate: true</code> or explicitly waived in <code>zed.manifest</code>.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h3>5. Single Global Content-Addressed LRU-Capped Build Cache (<code>$ZED_CACHE_DIR</code>) + Precompiled <code>.zedi</code> Interface-Hash Cutoff</h3>
+            <span class="badge adopt">Build Speed &middot; Medium Cost</span>
+          </div>
+          <ul>
+            <li><strong>Exact mechanism in Rain:</strong> <code>rain/tools/rain.py:64-175,380-405,1210-1305</code> stores <code>.o</code> stencils, <code>.raini</code> module interface summaries, FFI <code>.a</code> archives, pinned git packages, and binaries behind a hard byte ceiling (<code>lru.json</code>) in <code>~/.cache/rain</code> (<code>0</code> bytes in project repos, <code>19/20</code> cache hits in <code>107 ms</code> warm builds).</li>
+            <li><strong>What Zed currently has vs. lacks:</strong> <code>crates/zed-resolve/src/prelude_load.rs:22-42,184-225</code> currently re-parses all 9 embedded <code>.zed</code> prelude files from source on every compile, and <code>zed-driver</code>/<code>zedc</code> lack a persistent cross-workspace LRU-capped disk cache.</li>
+            <li><strong>Value-add for Zed:</strong> Instant prelude loading, cross-workspace <code>libzed</code> object reuse, zero per-repo build bloat, and <span class="math">O</span>(edited_units) incremental builds (~500&ndash;800 LOC in <code>zed-driver</code> + <code>zedc</code>).</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h3>6. End-to-End Real-Workload CLI Gates + Per-Ring "Blind Fresh-Agent Convergence Trials"</h3>
+            <span class="badge adopt">Process Discipline &middot; Minimal Cost</span>
+          </div>
+          <ul>
+            <li><strong>Exact mechanism in Rain:</strong> Every release compiles &amp; executes 35+ real <code>.rain</code> programs and a 500&ndash;1,000 LOC capstone through the real shipped CLI (<code>rain/tests/run_all.py:169-222</code>), and runs a zero-context blind agent given ONLY <code>REFERENCE.md</code> + CLI to log every compile/run attempt and immediately fix diagnostic/spec friction.</li>
+            <li><strong>Value-add for Zed:</strong> Directly prevents the "library island" failure mode uncovered by our truthfulness audit (where <code>37/39</code> disk <code>zed/corpus/*.zed</code> files failed to compile). Mandatory real-<code>zedc</code> corpus gates + per-ring blind trials using ONLY <code>design/ZED_AUTHORING_PROMPT.md</code> + <code>zedc</code>.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h3>7. Inline 14&ndash;15B Small-String / Small-Bytes Representation Inside Zed's 16-Byte <code>Word</code></h3>
+            <span class="badge adopt">Memory &amp; Perf &middot; Medium Cost</span>
+          </div>
+          <ul>
+            <li><strong>Exact mechanism in Rain:</strong> 32-byte SSO <code>Bytes</code> (<code>&lt;= 23</code> bytes inline, <code>rain/src/emit_rt.c:835-920</code>) cut <code>Map(Bytes, Bytes)</code> RSS by <code>&gt; 12&times;</code>.</li>
+            <li><strong>Value-add for Zed:</strong> Zed's 16-byte <code>Word { tag: u64, payload: u64 }</code> only uses <code>tag</code> values <code>0..=5</code>. Packing <code>tag::INLINE_STR</code> / <code>tag::INLINE_BYTES</code> (4-bit length <code>0..=14</code> in low byte of <code>tag</code> + remaining 7 bytes of <code>tag</code> + 8 bytes of <code>payload</code>) stores <strong>up to 14&ndash;15 UTF-8/raw bytes inline as an <code>UnboxedScalar</code> with ZERO heap allocation and ZERO Perceus RC traffic</strong> (~400&ndash;600 LOC in <code>zed-rt</code> + <code>zed-codegen</code>, 100% transparent to Zed's value semantics).</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h3>8. Scoped/Mockable <code>Signal</code> Port Doubles &amp; <code>EINTR</code>-Safe Absolute Monotonic Deadlines</h3>
+            <span class="badge adopt">Correctness &middot; Low Cost</span>
+          </div>
+          <ul>
+            <li><strong>Exact mechanism in Rain:</strong> <code>OsSignal</code> self-pipe + isolated per-scope <code>MockSignal</code> (<code>rain/src/emit_signal.c:3-260</code>), plus switching timed waits to <strong>absolute monotonic deadlines</strong> (<code>CLOCK_MONOTONIC</code>) after v0.7 pressure testing caught repeated <code>SIGHUP</code> stretching a 40 ms accept timeout to 287 ms (<code>15-v07-pressure-test.md:9</code>).</li>
+            <li><strong>Value-add for Zed:</strong> Add a <code>Signal</code> target to <code>crates/zed-rt/src/port_mock/fault.rs</code> for deterministic <code>test with</code> signal testing, and enforce absolute monotonic deadline recalculation across <code>EINTR</code> in <code>port_net</code>/<code>port_policy</code> (~200 LOC).</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 3 -->
+    <section id="sec3">
+      <h2><span class="sec-num">3</span> Ideas Worth Watching (Medium / Situational Value)</h2>
+      <ol class="watch-list">
+        <li><strong>1. PLDI 2025 Labeled Union-Find (<code>x = y + c</code>) as an <span class="math">O</span>(&alpha;(<span class="math">n</span>)) fast-path</strong> inside <code>zed-domains</code>'s existing equality union-find (Zed's <code>DiffGraph</code>/<code>UtvpiSolver</code> is already strictly more expressive, so this is purely a compile-time speed optimization if profiling warrants it).</li>
+        <li><strong>2. Hard specialization budget with graceful fallback (<code>RAIN_CLOSURE_SPEC_MAX = 64</code>)</strong> + PMU before/after measurement discipline for <code>CompileDag</code> polyvariant specialization.</li>
+        <li><strong>3. Live end-to-end self-compilation early (avoiding Rain's v0.2 freeze):</strong> Don't let Stage-1 freeze behind Stage-0 like <code>rainc1.rain</code> did for 5 versions.</li>
+        <li><strong>4. Lean 4 executable differential oracle for <code>zed-verify</code>:</strong> Run <code>ZedVerify.lean</code>'s computable certificate replayers on 250+ randomized valid/tampered certificates and diff verdicts against <code>crates/zed-verify</code>.</li>
+        <li><strong>5. Machine-readable <code>capability_escalation: bool</code> in <code>zedc diff --json</code></strong> (tripped when <code>readsExternal</code>, <code>writesExternal</code>, <code>PortCaps</code>, <code>@foreign</code>, <code>grants</code>, <code>@assume</code>, or <code>#bug</code> widen).</li>
+        <li><strong>6. Audited generation-tagged thin C-ABI handle-table kits</strong> (<code>rain/examples/tls_kit/</code> pattern) as a reference template for pragmatic <code>@foreign</code> wrappers during ecosystem bring-up.</li>
+        <li><strong>7. Cross-platform <code>openat(..., O_DIRECTORY | O_NOFOLLOW)</code> symlink trap</strong> (<code>ENOTDIR</code> on Linux vs. <code>ELOOP</code> on macOS) &mdash; check in <code>crates/zed-rt/src/port_fs/unix_at.rs</code> when extending Zed to macOS.</li>
+        <li><strong>8. Robin Hood open-addressing hash tables with backward-shift deletion</strong> for Perceus-unique (<code>rc == 1</code>) transient hash maps in <code>libzed</code>.</li>
+        <li><strong>9. Split-assertion lint (rejecting compound <code>assert(a &amp;&amp; b)</code>) &amp; structured JSON depth-cap diagnostics</strong> in <code>xtask</code>.</li>
+      </ol>
+    </section>
+
+    <!-- SECTION 4 -->
+    <section id="sec4">
+      <h2><span class="sec-num">4</span> What Zed Already Does Better (or Already Covers)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 18%">Dimension</th>
+            <th style="width: 26%">Rain (<code>ab0fd7c</code>)</th>
+            <th style="width: 28%">Zed (<code>design/</code> + <code>crates/</code>)</th>
+            <th style="width: 28%">Why Zed Is Stronger</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Core Semantics &amp; Memory Safety</strong></td>
+            <td>Imperative MVS (<code>var</code>, <code>inout</code>, <code>read</code>, <code>take</code>), manual <code>with ... close</code> / <code>defer</code>, regions <code>[r]</code>.</td>
+            <td>Pure acyclic 7-generator dataflow kernel, Perceus RC + in-place reuse (<code>rc == 1</code>), <code>PerceusResource</code> auto-teardown.</td>
+            <td>Eliminates aliasing, borrow ceremony, and manual cleanup nesting while unlocking auto-parallelization and staging (<code>mix</code>).</td>
+          </tr>
+          <tr>
+            <td><strong>Type System &amp; Error Handling</strong></td>
+            <td>Nominal structs/enums, 64-bit <code>Int</code> with <code>+%</code>/<code>-%</code>, untyped <code>Result(T, Int)</code> integer codes.</td>
+            <td>Set-theoretic DNF semantic subtyping, dependent refinements (<code>IntervalSet</code>), unbounded <code>int</code>, typed <code>#atom</code> failure unions.</td>
+            <td>Zero magic error codes, zero silent overflow, closed-domain exhaustiveness without catch-alls.</td>
+          </tr>
+          <tr>
+            <td><strong>Static Bounds &amp; Relational Solvers</strong></td>
+            <td>Forward 128-bit intervals + LUF (<code>x = y + c</code>).</td>
+            <td><code>DiffGraph</code> + <code>UtvpiSolver</code> + <code>AcyclicLinearSolver</code> + congruences + <code>IntervalSet</code> + Bourdoncle WTO fixpoints.</td>
+            <td>Strictly more expressive relational/modular reasoning with deterministic structural refusal.</td>
+          </tr>
+          <tr>
+            <td><strong>Determinism &amp; Collections</strong></td>
+            <td>Unordered <code>Map</code>/<code>Set</code> banned in <code>for</code>; <code>Cown</code>s allow scheduling-dependent races.</td>
+            <td>Persistent ordered <code>PMap</code>/<code>PSet</code>/<code>PamTree</code>, collision-checked keypath remapping, deterministic <code>&gt;&lt;</code>, unified batch/streaming DBSP.</td>
+            <td>Deterministic iteration and parallel reduction built into the data model.</td>
+          </tr>
+          <tr>
+            <td><strong>Facets, Units, Security &amp; Numerics</strong></td>
+            <td>None (no units, no taint, no CT lowering, no AD, no <code>@approx</code>).</td>
+            <td>Unified facet calculus: units (&#x211A;<sup><span class="math">n</span></sup>), taint + <code>@sanitizer</code>, <code>@cryptosafe</code>, <code>@approx</code>/<code>FPTaylor</code>, <code>Fixed</code>/<code>Quant</code>, AD.</td>
+            <td>Whole classes of scientific/security/numerical bugs statically checked <em>(pending <code>R6</code> pipeline wiring)</em>.</td>
+          </tr>
+          <tr>
+            <td><strong>Proof-Carrying Compiler Kernel</strong></td>
+            <td>Lean 4 proves standalone abstract models; <code>rainc</code> emits 0 certificates.</td>
+            <td>Sealed <code>zed-verify</code> kernel checking Farkas/TraceOrder/Bilinear/ProofReplay certificates proved sound in <code>ZedVerify.lean</code> (<code>70</code> theorems, <code>0 sorry</code>).</td>
+            <td>Machine-checkable per-compilation certificates <em>(pending <code>zedc</code> replay wiring)</em>.</td>
+          </tr>
+          <tr>
+            <td><strong>Closures, Codegen &amp; Bootstrap</strong></td>
+            <td>Second-class non-escaping closures only; external <code>clang</code> C17 backend; v0.2 Stage-1 subset.</td>
+            <td>First-class closures + automatic stack-frame <code>REFCOUNT_FRAME</code>, direct Cranelift JIT/AOT (<code>&lt; 1 MB</code> stripped ELF), multi-target IR, full Wheeler DDC plan.</td>
+            <td>Self-contained native toolchain, zero C UB inheritance <em>(pending <code>R8</code> true self-host completion)</em>.</td>
+          </tr>
+          <tr>
+            <td><strong>FFI Sandboxing &amp; FP Safety</strong></td>
+            <td><code>isolate</code> traps Rain panics only; C crashes kill process; no FP save/restore.</td>
+            <td>Process-isolated <code>isolate: true</code> child workers (<code>memfd_create</code> + Landlock/seccomp), normative MXCSR/FPCR save/restore, single-arena <code>--c-library</code>.</td>
+            <td>True OS-level fault containment for untrusted C libraries <em>(pending <code>R7-03a</code> wiring)</em>.</td>
+          </tr>
+          <tr>
+            <td><strong>Diagnostics &amp; Surface Grammar</strong></td>
+            <td>Single-string <code>fix_hint</code>; statement-only <code>if</code>/<code>match</code>/<code>for</code>/<code>with</code>.</td>
+            <td>4-part <code>zed-diag</code> witnesses + <code>RepairSafety</code>-verified repairs; expression-oriented PEG grammar + Form 0&ndash;3 dot-exposed blocks.</td>
+            <td>Machine-verifiable repairs and clean expression-oriented dataflow.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout">
+        <strong>Honesty note:</strong> Rain's current practical edge is complete end-to-end CLI wiring. Closing Zed's pipeline wiring gaps is the prerequisite to realizing Zed's architectural superiority in practice.
+      </div>
+    </section>
+
+    <!-- SECTION 5 -->
+    <section id="sec5">
+      <h2><span class="sec-num">5</span> Features &amp; Principles to Reject (Conflict with Zed's Core Invariants)</h2>
+      <ul class="reject-list">
+        <li><span class="badge reject">Reject</span> &nbsp;<strong>1. Zero Code Comments (<code>--forbid-comments</code>):</strong> Violates Zed's <code>ZedDoc</code> (<code>///</code> CommonMark + LaTeX-to-MathML compiler <code>zedc doc</code>), executable <code>DocFence</code> verification, live LSP comment reflow, and human auditability.</li>
+        <li><span class="badge reject">Reject</span> &nbsp;<strong>2. Mutable Value Semantics (<code>var</code>, <code>inout</code>, <code>read</code>, <code>take</code>), <code>with ... close</code> pyramids &amp; lexical regions <code>[r]</code>:</strong> Violates Zed's Founding Principle (Acyclic Value Dependency Graph &mdash; zero mutable places), breaks evaluation-order independence, <code>mix</code>, and DBSP.</li>
+        <li><span class="badge reject">Reject</span> &nbsp;<strong>3. Behaviour-Oriented Concurrency (<code>Cown</code>/<code>when</code>/<code>retry</code>) &amp; shared-mutable-state M:N assembly stackful fibers:</strong> Violates Zed's Determinism Contract and breaks heartbeat work-stealing + single-threaded Wasm targets.</li>
+        <li><span class="badge reject">Reject</span> &nbsp;<strong>4. <code>isolate { ... }</code> <code>setjmp</code>/<code>longjmp</code> trap unwinding &amp; <code>with Panic</code>:</strong> Violates Zed's Failure-as-Data (<code>#atom</code> union values + <code>else #atom -&gt; ...</code>) invariant.</li>
+        <li><span class="badge reject">Reject</span> &nbsp;<strong>5. Second-class-only closures (<code>R105</code>) &amp; Effekt implicit dynamic capability capture:</strong> Amputates first-class abstraction and violates explicit capability-port passing (<code>main(m)</code> + <code>zed.manifest</code> grants).</li>
+        <li><span class="badge reject">Reject</span> &nbsp;<strong>6. Integer error sentinels (<code>Result(T, Int)</code>) &amp; wrapping ops (<code>+%</code>, <code>-%</code>, <code>*%</code>):</strong> Violates typed <code>#atom</code> exhaustiveness and exact unbounded <code>int</code>.</li>
+        <li><span class="badge reject">Reject</span> &nbsp;<strong>7. Statement-only control flow &amp; C17-only backend:</strong> Forces imperative <code>var</code> accumulators and forfeits <code>&lt; 1 MB</code> self-contained native JIT/AOT + live evolution.</li>
+        <li><span class="badge reject">Reject</span> &nbsp;<strong>8. Global nominal trait coherence / orphan rules (<code>trait</code>/<code>impl</code>):</strong> Conflicts with Zed's first-class structural <code>theory</code>/model values.</li>
+        <li><span class="badge reject">Reject</span> &nbsp;<strong>9. Hardcoded fixed-capacity compiler arrays (<code>RAIN_ENV_COUNT_MAX=128</code>, etc.):</strong> Inferior to Zed's PMU-verified <span class="math">O</span>(<span class="math">n</span> log <span class="math">n</span>) arena-backed scaling.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <span>Comparative PL Study: <code>robertguss/rain@ab0fd7c</code> vs. Zed</span>
+    <span>Generated offline &middot; 1200px layout &middot; Zero external dependencies</span>
+  </footer>
+</div>
+</body>
+</html>
